@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0F162A">
+<meta name="robots" content="noindex, nofollow">
+<title>Portal SMU · CINCO</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231F3864'/%3E%3Ctext x='32' y='41' font-family='Arial' font-weight='700' font-size='22' fill='%23fff' text-anchor='middle'%3ESMU%3C/text%3E%3C/svg%3E">
+<style>
+  html,body{margin:0;height:100%;background:#0F162A;overflow:hidden}
+  #carga{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#C9D3E6;font:600 15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;letter-spacing:.02em}
+  iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:transparent}
+</style>
+</head>
+<body>
+<div id="carga">Cargando Portal SMU…</div>
+<iframe id="p" title="Portal SMU" allow="fullscreen; clipboard-read; clipboard-write; geolocation; camera; microphone; autoplay" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+<script>
+/* Portal SMU · CINCO S.A.S.
+ * Esta página solo muestra el portal (Google Apps Script) adentro, a pantalla completa, para que no salga la franja
+ * «Esta aplicación la ha creado un usuario de Google Apps Script». No lleva código, datos ni claves del portal:
+ * todo sigue en Google y pide usuario y clave igual que siempre. */
+(function () {
+  var PORTAL = 'https://script.google.com/macros/s/AKfycbyLdVmvpxg5dC57SzjeVhtIE6EiE1DZqCxSS6d1PA3a0fUmyXOrqt7bWfHMZ43qSdeCBQ/exec';
+  var f = document.getElementById('p'), aqui = location.origin + location.pathname;
+  var EXEC = /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec(\?[^#]*)?$/;   // solo apps de Google Apps Script
+  var DE_GOOGLE = /^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/;
+  f.src = PORTAL + (location.search || '');   // ?abrir=… y ?fresco=1 pasan al portal
+  if (location.search) try { history.replaceState(null, '', aqui); } catch (e) { }
+  f.addEventListener('load', function () { var c = document.getElementById('carga'); if (c) c.remove(); });
+  window.addEventListener('message', function (e) {
+    var d = e && e.data; if (!d || !DE_GOOGLE.test(e.origin)) return;
+    if (d.smuHola && e.source) e.source.postMessage({ smuMarco: aqui }, e.origin);   // el portal pregunta en qué página está
+    if (d.smuIr && EXEC.test(String(d.smuIr))) f.src = String(d.smuIr);           // abrir un formato dentro de esta misma página
+  });
+})();
+</script>
+</body>
+</html>
