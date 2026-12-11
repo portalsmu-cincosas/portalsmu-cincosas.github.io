@@ -32,7 +32,14 @@
   var DE_GOOGLE = /^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/;
   f.src = PORTAL + (location.search || '');   // ?abrir=… y ?fresco=1 pasan al portal
   if (location.search) try { history.replaceState(null, '', aqui); } catch (e) { }
-  f.addEventListener('load', function () { var c = document.getElementById('carga'); if (c) c.remove(); });
+  f.addEventListener('load', function () {
+    var c = document.getElementById('carga'); if (c) c.remove();
+    // también se avisa la dirección de esta página a todos los marcos del portal (por si el saludo del portal no llegó)
+    var n = 0, t = setInterval(function () {
+      var avisar = function (w, d) { try { w.postMessage({ smuMarco: aqui }, '*'); } catch (e) { } if (d < 4) try { for (var i = 0; i < w.frames.length; i++) avisar(w.frames[i], d + 1); } catch (e) { } };
+      avisar(f.contentWindow, 0); if (++n >= 8) clearInterval(t);
+    }, 1500);
+  });
   window.addEventListener('message', function (e) {
     var d = e && e.data; if (!d || !DE_GOOGLE.test(e.origin)) return;
     if (d.smuHola && e.source) e.source.postMessage({ smuMarco: aqui }, e.origin);   // el portal pregunta en qué página está
