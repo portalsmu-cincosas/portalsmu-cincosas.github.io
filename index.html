@@ -35,7 +35,10 @@
   var f = document.getElementById('p'), aqui = location.origin + location.pathname;
   var EXEC = /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec(\?[^#]*)?$/;   // solo apps de Google Apps Script
   var DE_GOOGLE = /^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/;
-  f.src = PORTAL + (location.search || '');   // ?abrir=… y ?fresco=1 pasan al portal
+  /* ?ir=<enlace /exec> abre ese formato dentro de esta página (el portal y los formatos lo usan para que todo quede
+     en la misma dirección: así el formato ve los informes pendientes, las fotos y los datos guardados). */
+  var ir = ''; try { ir = decodeURIComponent((location.search.match(/[?&]ir=([^&]*)/) || [])[1] || ''); } catch (e) { ir = ''; }
+  f.src = ir && EXEC.test(ir) ? ir : PORTAL + (location.search || '');   // ?abrir=… y ?fresco=1 pasan al portal
   if (location.search) try { history.replaceState(null, '', aqui); } catch (e) { }
   f.addEventListener('load', function () {
     var c = document.getElementById('carga'); if (c) c.remove();
